@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME ZONE — CS2 & PUBG Cases</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131824;
+      --panel-2: #1a2132;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.09);
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11,14,20,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; font-size: 1.15rem; }
+    .brand span { color: var(--accent); }
+    .wallet {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 12px; font-size: 0.92rem;
+    }
+    .wallet strong { color: var(--accent); }
+    .tabs {
+      display: flex; gap: 8px; padding: 12px 16px 0; flex-wrap: wrap;
+    }
+    .tab, .filter-btn, .btn {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .tab.active, .filter-btn.active { background: var(--accent); color: #0b0e14; border-color: transparent; }
+    .btn.primary { background: var(--accent); color: #0b0e14; border: none; }
+    .btn.secondary { background: var(--panel-2); }
+    main { padding: 16px; max-width: 1100px; margin: 0 auto; }
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; width: fit-content;
+    }
+    .badge.cs2 { background: rgba(56,189,248,0.16); color: var(--accent-2); }
+    .badge.pubg { background: rgba(245,158,11,0.18); color: var(--accent); }
+    .case-title { font-weight: 700; font-size: 0.98rem; }
+    .price { color: var(--muted); font-size: 0.86rem; }
+    .price strong { color: var(--text); }
+    .tasks { display: grid; gap: 10px; }
+    .task {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .task small { color: var(--muted); display: block; margin-top: 3px; }
+    .done { color: var(--ok); font-weight: 700; font-size: 0.9rem; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 440px; padding: 20px; text-align: center;
+    }
+    .spinner-box {
+      margin: 16px 0; padding: 22px; border-radius: 14px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 1.15rem; font-weight: 800;
+    }
+    .inv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .inv-item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--panel-2); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; font-size: 0.9rem; display: none; z-index: 60;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🎮 GAME <span>ZONE</span></div>
+    <div class="wallet">
+      <span>ZE COIN: <strong id="coinBalance">250</strong></span>
+      <button class="btn secondary" onclick="switchTab('tasks')">+ Coin</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-cases" onclick="switchTab('cases')">Keyslar</button>
+    <button class="tab" id="tab-tasks" onclick="switchTab('tasks')">Vazifalar</button>
+    <button class="tab" id="tab-inv" onclick="switchTab('inv')">Inventar (<span id="invCount">0</span>)</button>
+  </div>
+
+  <main>
+    <section id="section-cases">
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('ALL', this)">Barchasi (14)</button>
+        <button class="filter-btn" onclick="setFilter('CS2', this)">CS2</button>
+        <button class="filter-btn" onclick="setFilter('PUBG', this)">PUBG</button>
+      </div>
+      <div class="grid" id="casesGrid"></div>
+    </section>
+
+    <section id="section-tasks" style="display:none;">
+      <div class="tasks" id="tasksList"></div>
+    </section>
+
+    <section id="section-inv" style="display:none;">
+      <div class="inv-list" id="invList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">Keys ochilmoqda...</h3>
+      <div class="spinner-box" id="spinnerText">🎲 Aylanmoqda...</div>
+      <button class="btn primary" id="modalClose" style="display:none;" onclick="closeModal()">Yopish</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CASES = [
+      { id: 1, game: 'CS2', name: 'Kilowatt Case', price: 80, drops: ['AK-47 | Slate', 'AWP | Atheris', 'USP-S | Printstream', 'M4A1-S | Printstream'] },
+      { id: 2, game: 'CS2', name: 'Recoil Case', price: 90, drops: ['USP-S | Printstream', 'AWP | Chromatic', 'AK-47 | Ice Coaled', '★ Karambit | Doppler'] },
+      { id: 3, game: 'CS2', name: 'Revolution Case', price: 110, drops: ['M4A4 | Temukau', 'AK-47 | Head Shot', 'AWP | Duality', '★ Butterfly Knife'] },
+      { id: 4, game: 'CS2', name: 'Fracture Case', price: 120, drops: ['AK-47 | Legion', 'Desert Eagle | Printstream', '★ Skeleton Knife'] },
+      { id: 5, game: 'CS2', name: 'Dreams & Nightmares', price: 150, drops: ['AK-47 | Nightwish', 'MP9 | Starlight', '★ Bayonet | Lore'] },
+      { id: 6, game: 'CS2', name: 'Operation Riptide', price: 200, drops: ['AK-47 | Leet Museo', 'Desert Eagle | Ocean Drive', '★ M9 Bayonet'] },
+      { id: 7, game: 'CS2', name: 'Dragon Lore Vault', price: 350, drops: ['AWP | Asiimov', 'M4A1-S | Hot Rod', 'AWP | Dragon Lore'] },
+      { id: 8, game: 'PUBG', name: 'Survivor Crate', price: 70, drops: ['School Jacket', 'Pan | Gold', 'M416 | Desert Camo'] },
+      { id: 9, game: 'PUBG', name: 'Erangel Drop', price: 100, drops: ['Kar98k | Silver', 'Level 3 Helmet', 'AKM | Crimson'] },
+      { id: 10, game: 'PUBG', name: 'Glacier Box', price: 140, drops: ['UMP45 | Frost', 'Backpack | Ice', 'M416 | Glacier (Lv.1)'] },
+      { id: 11, game: 'PUBG', name: 'Royal Pass Crate', price: 170, drops: ['Mythic Set', 'SCAR-L | Neon', 'Parachute | Gold'] },
+      { id: 12, game: 'PUBG', name: 'Miramar Raid', price: 210, drops: ['AWM | Desert', 'DP-28 | Steel', 'Suit | Outlaw'] },
+      { id: 13, game: 'PUBG', name: 'X-Suit Vault', price: 280, drops: ['M24 | Phantom', 'X-Suit Fragment', 'Poseidon X-Suit'] },
+      { id: 14, game: 'PUBG', name: 'Conqueror Crate', price: 360, drops: ['M416 | Fool', 'Groza | Imperial', 'Conqueror Frame'] }
+    ];
+
+    const TASKS = [
+      { id: 'tg', title: 'Telegram kanalga obuna bo‘lish', url: 'https://t.me/', reward: 120 },
+      { id: 'yt', title: 'YouTube kanalga obuna bo‘lish', url: 'https://youtube.com/', reward: 150 },
+      { id: 'ig', title: 'Instagram sahifani kuzatish', url: 'https://instagram.com/', reward: 120 },
+      { id: 'tt', title: 'TikTok sahifaga obuna bo‘lish', url: 'https://tiktok.com/', reward: 100 }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('gz_state') || 'null') || {
+      coins: 250,
+      filter: 'ALL',
+      doneTasks: [],
+      inventory: []
+    };
+
+    function save() {
+      localStorage.setItem('gz_state', JSON.stringify(state));
+      document.getElementById('coinBalance').textContent = state.coins;
+      document.getElementById('invCount').textContent = state.inventory.length;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function switchTab(tab) {
+      ['cases', 'tasks', 'inv'].forEach(id => {
+        document.getElementById('section-' + id).style.display = id === tab ? 'block' : 'none';
+        document.getElementById('tab-' + id).classList.toggle('active', id === tab);
+      });
+      if (tab === 'inv') renderInv();
+    }
+
+    function setFilter(filter, btn) {
+      state.filter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCases();
+    }
+
+    function renderCases() {
+      const grid = document.getElementById('casesGrid');
+      const list = state.filter === 'ALL' ? CASES : CASES.filter(c => c.game === state.filter);
+      grid.innerHTML = list.map(c => `
+        <div class="card">
+          <div>
+            <span class="badge ${c.game.toLowerCase()}">${c.game}</span>
+            <div class="case-title" style="margin-top:8px;">${c.name}</div>
+            <div class="price" style="margin-top:4px;">Narxi: <strong>${c.price} ZE</strong></div>
+          </div>
+          <button class="btn primary" onclick="openCase(${c.id})">Ochish</button>
+        </div>
+      `).join('');
+    }
+
+    function openCase(id) {
+      const c = CASES.find(x => x.id === id);
+      if (state.coins < c.price) {
+        showToast('ZE COIN yetarli emas! Vazifalarni bajaring.');
+        return;
+      }
+      state.coins -= c.price;
+      save();
+
+      const modal = document.getElementById('modal');
+      const spinner = document.getElementById('spinnerText');
+      const closeBtn = document.getElementById('modalClose');
+      document.getElementById('modalTitle').textContent = c.name;
+      closeBtn.style.display = 'none';
+      modal.classList.add('open');
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        spinner.textContent = '🎲 ' + c.drops[ticks % c.drops.length];
+        ticks++;
+        if (ticks > 12) {
+          clearInterval(interval);
+          const item = c.drops[Math.floor(Math.random() * c.drops.length)];
+          spinner.textContent = '🏆 Tushdi: ' + item;
+          state.inventory.unshift({ name: item, game: c.game, date: new Date().toLocaleTimeString() });
+          save();
+          closeBtn.style.display = 'inline-block';
+        }
+      }, 110);
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function renderTasks() {
+      const wrap = document.getElementById('tasksList');
+      wrap.innerHTML = TASKS.map(t => {
+        const done = state.doneTasks.includes(t.id);
+        return `
+          <div class="task">
+            <div>
+              <strong>${t.title}</strong>
+              <small>Mukofot: +${t.reward} ZE COIN</small>
+            </div>
+            ${done
+              ? '<span class="done">✓ Bajarildi</span>'
+              : `<button class="btn primary" onclick="claimTask('${t.id}', '${t.url}', ${t.reward})">Obuna bo‘lish</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimTask(id, url, reward) {
+      window.open(url, '_blank');
+      if (!state.doneTasks.includes(id)) {
+        state.doneTasks.push(id);
+        state.coins += reward;
+        save();
+        renderTasks();
+        showToast(`+${reward} ZE COIN qo‘shildi!`);
+      }
+    }
+
+    function renderInv() {
+      const wrap = document.getElementById('invList');
+      if (!state.inventory.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);">Inventar hozircha bo‘sh. Keys ochib ko‘ring!</p>';
+        return;
+      }
+      wrap.innerHTML = state.inventory.map(item => `
+        <div class="inv-item">
+          <span class="badge ${item.game.toLowerCase()}">${item.game}</span>
+          <div style="margin-top:8px; font-weight:700;">${item.name}</div>
+          <small style="color:var(--muted);">${item.date}</small>
+        </div>
+      `).join('');
+    }
+
+    save();
+    renderCases();
+    renderTasks();
+  </script>
+</body>
+</html>
