@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME ZONE — Neon Arsenal & 30 Cases</title>
+  <style>
+    :root {
+      --bg: #070a10; --bg2: #0d121d; --card: #131a2b; --card2: #192238;
+      --border: #253352; --text: #f1f5ff; --muted: #8fa3c2;
+      --accent: #00e5ff; --gold: #fbbf24; --green: #10b981; --red: #ef4444;
+      --blue: #3b82f6; --purple: #a855f7; --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(0,229,255,0.12), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(168,85,247,0.14), transparent 42%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding-bottom: 64px; overflow-x: hidden;
+    }
+
+    /* GOLD FLASH OVERLAY */
+    #gold-flash {
+      position: fixed; inset: 0; pointer-events: none; z-index: 900; opacity: 0;
+      background: radial-gradient(circle, rgba(251,191,36,0.48) 0%, rgba(245,158,11,0.12) 55%, transparent 78%);
+      transition: opacity 0.35s ease;
+    }
+    #gold-flash.active { opacity: 1; }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 120;
+      background: rgba(7, 10, 16, 0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 950; font-size: 1.22rem; letter-spacing: 0.7px; cursor: pointer;
+    }
+    .logo span { color: var(--accent); text-shadow: 0 0 14px rgba(0,229,255,0.65); }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav button {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      transition: 0.18s;
+    }
+    .nav button:hover, .nav button.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border-color: transparent;
+      box-shadow: 0 0 16px rgba(99,102,241,0.45);
+    }
+    .right-hdr { display: flex; align-items: center; gap: 8px; }
+    .sound-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 11px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .balance-box {
+      display: flex; align-items: center; gap: 7px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(180,83,9,0.14));
+      border: 1px solid rgba(251,191,36,0.65);
+      padding: 6px 14px; border-radius: 999px; font-weight: 900; color: var(--gold);
+      box-shadow: 0 0 16px rgba(251,191,36,0.2);
+    }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeUp 0.22s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+    .grid-sm { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 10px; }
+
+    .panel {
+      background: linear-gradient(180deg, var(--bg2), #090d16);
+      border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .search-input {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: 0.86rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0,229,255,0.25); }
+
+    /* CASE CARD */
+    .case-card {
+      background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--cc) 24%, #121828), #0c101b 78%);
+      border: 1px solid color-mix(in srgb, var(--cc) 45%, var(--border));
+      border-radius: 16px; padding: 14px; text-align: center; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .case-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px color-mix(in srgb, var(--cc) 38%, transparent);
+    }
+    .case-card h3 { font-size: 1rem; margin: 8px 0 4px; }
+    .badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted);
+    }
+
+    /* SKIN CARD */
+    .skin-card {
+      background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.05), var(--card) 72%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 11px;
+      text-align: center; position: relative; overflow: hidden;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .skin-card::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    }
+    .skin-card.blue::after { background: var(--blue); box-shadow: 0 0 12px var(--blue); }
+    .skin-card.purple::after { background: var(--purple); box-shadow: 0 0 12px var(--purple); }
+    .skin-card.pink::after { background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+    .skin-card.red::after { background: var(--red); box-shadow: 0 0 12px var(--red); }
+    .skin-card.gold::after { background: var(--gold); box-shadow: 0 0 16px var(--gold); }
+    .skin-card.gold { border-color: rgba(251,191,36,0.42); }
+    .skin-card.selectable { cursor: pointer; }
+    .skin-card.selectable:hover { transform: translateY(-2px); background: var(--card2); }
+    .skin-card.selected { border-color: var(--green); box-shadow: 0 0 18px rgba(16,185,129,0.45); }
+
+    .skin-art { height: 74px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+    .skin-name { font-size: 0.78rem; font-weight: 800; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+    .skin-price {
+      font-size: 0.82rem; font-weight: 900; color: var(--gold);
+      margin-top: 4px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .skin-chance {
+      position: absolute; top: 7px; right: 7px;
+      background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.67rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    }
+    .rarity-pill {
+      display: inline-block; font-size: 0.64rem; font-weight: 900; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 999px; margin-top: 3px;
+    }
+    .blue .rarity-pill { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .purple .rarity-pill { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+    .pink .rarity-pill { background: rgba(236,72,153,0.2); color: #f9a8d4; }
+    .red .rarity-pill { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .gold .rarity-pill { background: rgba(251,191,36,0.24); color: #fde047; }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none;
+      padding: 12px 26px; border-radius: 12px; font-weight: 950; font-size: 0.96rem;
+      cursor: pointer; box-shadow: 0 6px 22px rgba(16,185,129,0.35); transition: transform 0.15s;
+    }
+    .btn-primary:hover { transform: scale(1.03); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .back-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; margin-bottom: 14px;
+    }
+    .mult-row { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
+    .mult-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 18px; border-radius: 10px; font-weight: 900; cursor: pointer;
+    }
+    .mult-btn.active { background: var(--accent); color: #041018; border-color: var(--accent); box-shadow: 0 0 14px rgba(0,229,255,0.45); }
+
+    /* ROULETTE */
+    .roulette-stack { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+    .roulette-wrap {
+      position: relative; width: 100%; height: 138px; overflow: hidden;
+      background: #060911; border: 2px solid var(--border); border-radius: 14px;
+    }
+    .roulette-marker {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+      background: var(--gold); z-index: 10; transform: translateX(-50%);
+      box-shadow: 0 0 14px var(--gold);
+    }
+    .roulette-track { display: flex; align-items: center; height: 100%; will-change: transform; }
+    .r-item {
+      min-width: 144px; height: 118px; margin: 0 5px; background: var(--card);
+      border-radius: 12px; border-bottom: 4px solid var(--blue);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 5px; text-align: center; flex-shrink: 0;
+    }
+    .r-item.purple { border-bottom-color: var(--purple); }
+    .r-item.pink { border-bottom-color: var(--pink); }
+    .r-item.red { border-bottom-color: var(--red); }
+    .r-item.gold { border-bottom-color: var(--gold); box-shadow: inset 0 0 18px rgba(251,191,36,0.22); }
+    .r-item .n { font-size: 0.7rem; font-weight: 800; margin-top: 2px; }
+
+    /* UPGRADE */
+    .upgrade-top {
+      display: grid; grid-template-columns: 1fr 275px 1fr; gap: 16px; align-items: center;
+      background: linear-gradient(135deg, #11192d, #0a0f1b);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .upgrade-top { grid-template-columns: 1fr; text-align: center; } }
+    .upgrade-slot {
+      background: var(--bg); border: 2px dashed var(--border); border-radius: 16px;
+      padding: 14px; min-height: 175px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .wheel-box { position: relative; width: 244px; height: 244px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+    .wheel-pointer-wrap { position: absolute; inset: 0; pointer-events: none; }
+    .wheel-pointer {
+      position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+      border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 22px solid var(--gold);
+      filter: drop-shadow(0 0 8px rgba(251,191,36,0.9));
+    }
+    .wheel-center { position: absolute; text-align: center; }
+    .wheel-pct { font-size: 1.95rem; font-weight: 950; }
+    .upgrade-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 850px) { .upgrade-lists { grid-template-columns: 1fr; } }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0b1324; border: 1px solid var(--accent); color: #fff;
+      padding: 12px 20px; border-radius: 14px; font-weight: 800; display: none; z-index: 999;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    }
+    .toast.show { display: block; animation: fadeUp 0.2s ease; }
+  </style>
+</head>
+<body>
+<div id="gold-flash"></div>
+
+<header>
+  <div class="logo" onclick="switchTab('cases')">
+    <span id="logo-coin"></span> GAME <span>ZONE</span>
+  </div>
+  <nav class="nav">
+    <button class="active" data-tab="cases" onclick="switchTab('cases')">30 Keys</button>
+    <button data-tab="upgrade" onclick="switchTab('upgrade')">Upgrade</button>
+    <button data-tab="inventory" onclick="switchTab('inventory')">Inventar</button>
+  </nav>
+  <div class="right-hdr">
+    <button id="sound-btn" class="sound-btn" onclick="toggleSound()">🔊 Ovoz: ON</button>
+    <div class="balance-box">
+      <span id="header-coin"></span>
+      <span id="balance-val">5000</span> ZE
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section id="tab-cases" class="section active">
+    <div class="panel-header">
+      <h2>30 ta Keys (har birida 10 ta detalli skin)</h2>
+      <input id="case-search" class="search-input" placeholder="Keys qidirish..." oninput="renderCases()">
+    </div>
+    <div id="cases-grid" class="grid"></div>
+  </section>
+
+  <section id="tab-case-detail" class="section">
+    <button class="back-btn" onclick="switchTab('cases')">← Barcha 30 keysga qaytish</button>
+    <div class="panel" style="text-align:center;margin-bottom:16px">
+      <div id="cd-img"></div>
+      <h2 id="cd-name" style="margin:8px 0"></h2>
+      <span id="cd-color-badge" class="badge"></span>
+      <div id="cd-price" class="skin-price" style="margin:8px 0"></div>
+
+      <div class="mult-row">
+        <button class="mult-btn active" onclick="setMult(1, this)">x1</button>
+        <button class="mult-btn" onclick="setMult(3, this)">x3</button>
+        <button class="mult-btn" onclick="setMult(5, this)">x5</button>
+      </div>
+
+      <button id="open-case-btn" class="btn-primary" onclick="openCase()">KEYS OCHISH</button>
+      <div id="roulette-stack" class="roulette-stack"></div>
+      <div id="cd-won" style="margin-top:10px;font-weight:900;color:var(--gold)"></div>
+    </div>
+
+    <h3 style="margin-bottom:10px">Keys ichidagi skinlar (10 ta — foizi va rangi bilan)</h3>
+    <div id="cd-drops" class="grid-sm"></div>
+  </section>
+
+  <section id="tab-upgrade" class="section">
+    <h2 style="margin-bottom:14px">Aylana Upgrade</h2>
+    <div class="upgrade-top">
+      <div id="upg-my-slot" class="upgrade-slot">O'z skiningizni tanlang</div>
+      <div style="text-align:center">
+        <div class="wheel-box">
+          <svg width="244" height="244" viewBox="0 0 250 250">
+            <circle cx="125" cy="125" r="102" fill="#090f1b" stroke="#1f2c47" stroke-width="22"/>
+            <circle id="upg-arc" cx="125" cy="125" r="102" fill="none" stroke="#10b981" stroke-width="22"
+              stroke-dasharray="0 641" transform="rotate(-90 125 125)"
+              style="filter: drop-shadow(0 0 10px rgba(16,185,129,0.75)); transition: stroke-dasharray 0.35s ease;"/>
+            <circle cx="125" cy="125" r="84" fill="#0c1322" stroke="#243554" stroke-width="2"/>
+          </svg>
+          <div id="upg-pointer-wrap" class="wheel-pointer-wrap"><div class="wheel-pointer"></div></div>
+          <div class="wheel-center">
+            <div id="upg-pct" class="wheel-pct">0.0%</div>
+            <div id="upg-status" style="font-size:0.8rem;color:var(--muted);font-weight:900">EHTIMOL</div>
+          </div>
+        </div>
+        <button id="upg-btn" class="btn-primary" style="margin-top:12px" onclick="runUpgrade()">UPGRADE</button>
+      </div>
+      <div id="upg-target-slot" class="upgrade-slot">Maqsadli skinni tanlang</div>
+    </div>
+
+    <div class="upgrade-lists">
+      <div class="panel">
+        <div class="panel-header"><h3>Inventar (<span id="upg-inv-cnt">0</span>)</h3></div>
+        <div id="upg-inv-grid" class="grid-sm"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Barcha 300 skin (<span id="upg-all-cnt">300</span>)</h3>
+          <input id="upg-search" class="search-input" placeholder="Qidirish..." oninput="renderUpgrade()">
+        </div>
+        <div id="upg-target-grid" class="grid-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-inventory" class="section">
+    <div class="panel-header">
+      <h2>Inventar (<span id="inv-cnt">0</span>)</h2>
+      <button class="back-btn" style="margin:0" onclick="sellAll()">Barchasini sotish</button>
+    </div>
+    <div id="inv-grid" class="grid-sm"></div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ====== WEB AUDIO SFX ====== */
+let soundOn = true;
+let audioCtx = null;
+function ensureAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playTick(freq = 720, dur = 0.035, vol = 0.05) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime + dur);
+}
+function playWin(isGold = false) {
+  const ctx = ensureAudio(); if (!ctx) return;
+  const notes = isGold ? [523, 659, 784, 1046, 1318] : [440, 554, 659, 880];
+  notes.forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = isGold ? "sawtooth" : "sine";
+    o.frequency.value = f;
+    const t = ctx.currentTime + i * 0.08;
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.3);
+  });
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("sound-btn").textContent = soundOn ? "🔊 Ovoz: ON" : "🔇 Ovoz: OFF";
+}
+
+/* ====== ZE COIN EMBLEM ====== */
+function coinSVG(size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">
+    <defs><linearGradient id="zeG" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/>
+    </linearGradient></defs>
+    <polygon points="32,3 57,17 57,47 32,61 7,47 7,17" fill="url(#zeG)" stroke="#fff" stroke-width="2.5"/>
+    <text x="32" y="40" text-anchor="middle" fill="#1c1100" font-size="22" font-weight="950">ZE</text>
+  </svg>`;
+}
+
+/* ====== DETAILED WEAPON SILHOUETTE SVG ====== */
+function weaponSVG(skin, w = 128, h = 68) {
+  const id = "w_" + skin.id;
+  const glow = skin.rarity === "gold" ? "drop-shadow(0 0 8px rgba(251,191,36,0.75))" : "drop-shadow(0 3px 6px rgba(0,0,0,0.6))";
+  const paths = {
+    karambit: `
+      <path d="M22 52 Q36 44 46 34 Q66 12 106 16 Q96 28 76 34 Q58 39 42 47 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.55" stroke-width="1.2"/>
+      <circle cx="24" cy="51" r="7" fill="#0f172a" stroke="${skin.c1}" stroke-width="2.4"/>
+      <circle cx="24" cy="51" r="2.5" fill="#fff"/>`,
+    butterfly: `
+      <path d="M26 48 L48 34 L104 16 L88 32 L54 44 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.55" stroke-width="1.2"/>
+      <path d="M16 56 L48 36" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+      <path d="M28 60 L54 42" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>`,
+    awp: `
+      <path d="M6 42 L26 40 L34 31 L76 31 L84 28 L122 28 L122 33 L86 34 L76 39 L52 39 L48 53 L39 53 L42 40 L24 49 L6 49 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.45" stroke-width="1.1"/>
+      <rect x="44" y="20" width="34" height="8" rx="3" fill="#0f172a" stroke="${skin.c1}" stroke-width="1.5"/>
+      <line x1="54" y1="20" x2="54" y2="28" stroke="#fff" stroke-opacity="0.6"/>`,
+    ak: `
+      <path d="M8 44 L28 42 L34 31 L84 31 L94 27 L118 27 L118 32 L95 33 L87 38 L70 38 L66 54 L57 54 L60 38 L46 38 L39 56 L29 56 L35 40 L10 50 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.45" stroke-width="1.1"/>
+      <path d="M66 38 L77 52 L70 55 L61 40 Z" fill="#1e293b" stroke="${skin.c1}" stroke-width="1"/>
+      <rect x="48" y="26" width="22" height="5" rx="2" fill="${skin.c1}" opacity="0.85"/>`,
+    m4: `
+      <path d="M8 39 L26 39 L30 32 L82 32 L92 28 L120 28 L120 34 L94 34 L88 39 L65 39 L62 54 L53 54 L55 39 L44 39 L40 54 L32 54 L36 41 L10 47 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.45" stroke-width="1.1"/>
+      <rect x="40" y="24" width="24" height="7" rx="2" fill="#0f172a" stroke="${skin.c1}" stroke-width="1.4"/>`,
+    pistol: `
+      <path d="M26 24 L94 24 L94 34 L62 34 L55 56 L38 56 L46 35 L26 35 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.5" stroke-width="1.2"/>
+      <rect x="74" y="20" width="24" height="6" rx="2" fill="${skin.c1}"/>`,
+    smg: `
+      <path d="M18 32 L88 32 L98 28 L112 28 L112 35 L90 38 L72 38 L68 56 L58 56 L60 38 L35 38 L30 52 L22 52 L26 38 L18 38 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.45" stroke-width="1.1"/>`,
+    gloves: `
+      <path d="M32 58 L27 33 Q27 24 37 24 L40 24 L40 15 Q45 11 50 15 L50 23 L55 23 L55 12 Q60 9 65 12 L65 23 L70 23 L70 14 Q75 11 80 14 L80 25 L85 25 Q93 25 92 34 L86 58 Z" fill="url(#${id})" stroke="#fff" stroke-opacity="0.55" stroke-width="1.3"/>
+      <path d="M33 48 L86 48" stroke="#0f172a" stroke-width="4" opacity="0.55"/>`
+  };
+  return `<svg width="${w}" height="${h}" viewBox="0 0 132 70" style="filter:${glow}">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="132" y2="70">
+        <stop offset="0%" stop-color="${skin.c1}"/>
+        <stop offset="55%" stop-color="${skin.c2}"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+    </defs>
+    ${paths[skin.type] || paths.ak}
+  </svg>`;
+}
+
+/* ====== 30 CASES & 300 SKINS ====== */
+const CASE_NAMES = [
+  ["Starter Drop", "Ko'k", "#3b82f6", "#1e3a8a", 80],
+  ["AK Rush", "Qizil", "#ef4444", "#7f1d1d", 220],
+  ["AWP Sniper", "Yashil", "#10b981", "#064e3b", 350],
+  ["Cyber Neon", "Moviy", "#00e5ff", "#1d4ed8", 280],
+  ["Shadow Ops", "Kulrang", "#64748b", "#0f172a", 160],
+  ["Pink Pulse", "Pushti", "#ec4899", "#831843", 420],
+  ["Royal Gold", "Tilla", "#fbbf24", "#92400e", 1500],
+  ["Phantom Box", "Binafsha", "#a855f7", "#3b0764", 500],
+  ["Inferno Case", "Zarg'aldoq", "#f97316", "#9a3412", 600],
+  ["Arctic Zero", "Havorang", "#38bdf8", "#0c4a6e", 240],
+  ["Toxic Lab", "Zumrad", "#22c55e", "#14532d", 310],
+  ["Crimson Blade", "Alvon", "#f43f5e", "#881337", 950],
+  ["Gloves Vault", "Binafsha", "#c084fc", "#4c1d95", 1800],
+  ["Karambit Pack", "Tilla", "#facc15", "#713f12", 2400],
+  ["Pistol Master", "Ko'k", "#60a5fa", "#1e40af", 130],
+  ["SMG Blitz", "Sariq", "#eab308", "#422006", 190],
+  ["Nightmare", "Qora-binafsha", "#7e22ce", "#09090b", 720],
+  ["Solar Flare", "Olovrang", "#fb923c", "#7c2d12", 850],
+  ["Matrix Drop", "Yashil-neon", "#4ade80", "#052e16", 460],
+  ["Diamond Core", "Moviy", "#06b6d4", "#164e63", 1100],
+  ["Valkyrie", "Pushti-tilla", "#f472b6", "#701a75", 1350],
+  ["Titan Force", "Po'lat", "#94a3b8", "#1e293b", 540],
+  ["Dragon Lore", "Tilla-qizil", "#f59e0b", "#7f1d1d", 2800],
+  ["Cobalt Strike", "Kobalt", "#2563eb", "#172554", 390],
+  ["Sakura Drop", "Pushti", "#fb7185", "#4c0519", 480],
+  ["Eclipse", "Qorong'i", "#475569", "#020617", 680],
+  ["Hyperion", "Neon", "#2dd4bf", "#134e4a", 790],
+  ["Omega Vault", "Binafsha-tilla", "#d946ef", "#4a044e", 2100],
+  ["Champion Box", "Chempion", "#fbbf24", "#78350f", 1650],
+  ["Godlike Case", "Afsonaviy", "#ef4444", "#450a0a", 3500]
+];
+
+const WEAPONS = [
+  { n: "AK-47", t: "ak" }, { n: "M4A4", t: "m4" }, { n: "AWP", t: "awp" },
+  { n: "USP-S", t: "pistol" }, { n: "Glock-18", t: "pistol" }, { n: "Desert Eagle", t: "pistol" },
+  { n: "MP9", t: "smg" }, { n: "Karambit", t: "karambit" }, { n: "Butterfly", t: "butterfly" }, { n: "Sport Gloves", t: "gloves" }
+];
+const FINISHES = [
+  "Asiimov", "Redline", "Vulcan", "Neo-Noir", "Printstream", "Hyper Beast", "Wildfire",
+  "Doppler", "Fade", "Tiger Tooth", "Lore", "Slate", "Ice Coaled", "Kill Confirmed", "Blaze"
+];
+const RARITIES = ["blue", "purple", "pink", "red", "gold"];
+const PALETTES = [
+  ["#3b82f6","#1d4ed8"], ["#a855f7","#4c1d95"], ["#ec4899","#831843"],
+  ["#ef4444","#7f1d1d"], ["#fbbf24","#92400e"], ["#00e5ff","#0369a1"]
+];
+
+const SKINS = Array.from({ length: 300 }, (_, i) => {
+  const w = WEAPONS[i % WEAPONS.length];
+  const f = FINISHES[Math.floor(i / WEAPONS.length) % FINISHES.length];
+  const rIdx = i < 110 ? 0 : i < 185 ? 1 : i < 240 ? 2 : i < 278 ? 3 : 4;
+  const rarity = RARITIES[rIdx];
+  const [c1, c2] = PALETTES[i % PALETTES.length];
+  const base = [45, 190, 540, 1450, 3900][rIdx];
+  const price = base + ((i * 29) % (base | 0));
+  return { id: i + 1, name: `${w.n} | ${f} #${i + 1}`, type: w.t, rarity, price, c1, c2 };
+});
+const skinById = id => SKINS.find(s => s.id === id);
+
+const DROP_PCTS = [24, 19, 15, 12, 9, 7, 5.5, 4, 2.8, 1.7];
+const CASES = CASE_NAMES.map(([name, colorName, c1, c2, price], idx) => {
+  const start = idx * 10;
+  const drops = Array.from({ length: 10 }, (_, j) => ({ id: SKINS[start + j].id, pct: DROP_PCTS[j] }));
+  return { id: `case_${idx + 1}`, name, colorName, c1, c2, price, drops };
+});
+
+function caseSVG(c, size = 116) {
+  return `<svg width="${size}" height="${size * 0.78}" viewBox="0 0 140 110" style="filter:drop-shadow(0 8px 16px rgba(0,0,0,0.55))">
+    <defs><linearGradient id="cg_${c.id}" x1="0" y1="0" x2="140" y2="110">
+      <stop offset="0%" stop-color="${c.c1}"/><stop offset="100%" stop-color="${c.c2}"/>
+    </linearGradient></defs>
+    <rect x="12" y="24" width="116" height="72" rx="14" fill="url(#cg_${c.id})" stroke="#fff" stroke-opacity="0.4" stroke-width="2"/>
+    <rect x="44" y="11" width="52" height="15" rx="6" fill="#0b1220" stroke="${c.c1}" stroke-width="2"/>
+    <rect x="56" y="42" width="28" height="18" rx="5" fill="#fbbf24" stroke="#fff" stroke-width="1.2"/>
+    <circle cx="70" cy="51" r="3.5" fill="#0f172a"/>
+  </svg>`;
+}
+
+let state = JSON.parse(localStorage.getItem("gz_neon_v1") || "null") || {
+  balance: 5000,
+  inventory: [{ uid: 1, skinId: 12 }, { uid: 2, skinId: 125 }],
+  nextUid: 3
+};
+function save() {
+  localStorage.setItem("gz_neon_v1", JSON.stringify(state));
+  document.getElementById("balance-val").textContent = state.balance.toLocaleString();
+}
+function toast(m) {
+  const t = document.getElementById("toast");
+  t.textContent = m; t.classList.add("show");
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function flashGold() {
+  const f = document.getElementById("gold-flash");
+  f.classList.add("active");
+  setTimeout(() => f.classList.remove("active"), 650);
+}
+
+let currentCase = null, currentMult = 1, upgMy = null, upgTgt = null, angle = 0, busy = false;
+
+function switchTab(tab) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("tab-" + tab).classList.add("active");
+  if (tab === "cases") renderCases();
+  if (tab === "upgrade") renderUpgrade();
+  if (tab === "inventory") renderInventory();
+}
+
+function renderCases() {
+  const q = (document.getElementById("case-search").value || "").toLowerCase();
+  const list = CASES.filter(c => c.name.toLowerCase().includes(q) || c.colorName.toLowerCase().includes(q));
+  document.getElementById("cases-grid").innerHTML = list.map(c => `
+    <div class="case-card" style="--cc:${c.c1}" onclick="openCaseView('${c.id}')">
+      ${caseSVG(c, 124)}
+      <h3>${c.name}</h3>
+      <span class="badge">Rang: ${c.colorName} • 10 skin</span><br>
+      <div class="skin-price">${coinSVG(15)} ${c.price} ZE</div>
+    </div>
+  `).join("");
+}
+
+function openCaseView(id) {
+  currentCase = CASES.find(c => c.id === id);
+  currentMult = 1;
+  document.querySelectorAll(".mult-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-case-detail").classList.add("active");
+  document.getElementById("cd-img").innerHTML = caseSVG(currentCase, 145);
+  document.getElementById("cd-name").textContent = currentCase.name;
+  document.getElementById("cd-color-badge").textContent = `Keys rangi: ${currentCase.colorName}`;
+  document.getElementById("roulette-stack").innerHTML = "";
+  document.getElementById("cd-won").textContent = "";
+  updateOpenBtn();
+
+  document.getElementById("cd-drops").innerHTML = currentCase.drops.map(d => {
+    const s = skinById(d.id);
+    return `<div class="skin-card ${s.rarity}">
+      <span class="skin-chance">${d.pct}%</span>
+      <div class="skin-art">${weaponSVG(s, 122, 64)}</div>
+      <div class="skin-name">${s.name}</div>
+      <span class="rarity-pill">${s.rarity}</span><br>
+      <div class="skin-price">${coinSVG(13)} ${s.price} ZE</div>
+    </div>`;
+  }).join("");
+}
+
+function setMult(m, btn) {
+  if (busy) return;
+  currentMult = m;
+  document.querySelectorAll(".mult-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  updateOpenBtn();
+}
+function updateOpenBtn() {
+  if (!currentCase) return;
+  const total = currentCase.price * currentMult;
+  document.getElementById("cd-price").innerHTML = `${coinSVG(15)} ${currentCase.price} ZE (Jami: ${total} ZE)`;
+  document.getElementById("open-case-btn").textContent = `KEYS OCHISH — ${total} ZE`;
+}
+function rollCase(c) {
+  const r = Math.random() * 100;
+  let acc = 0;
+  for (const d of c.drops) { acc += d.pct; if (r <= acc) return skinById(d.id); }
+  return skinById(c.drops[0].id);
+}
+
+function openCase() {
+  if (!currentCase || busy) return;
+  const total = currentCase.price * currentMult;
+  if (state.balance < total) return toast("Balans yetarli emas!");
+  busy = true;
+  state.balance -= total; save();
+  document.getElementById("open-case-btn").disabled = true;
+  document.getElementById("cd-won").textContent = "";
+
+  const stack = document.getElementById("roulette-stack");
+  stack.innerHTML = "";
+  const winners = [];
+
+  for (let r = 0; r < currentMult; r++) {
+    const win = rollCase(currentCase);
+    winners.push(win);
+    const items = Array.from({ length: 38 }, (_, i) => i === 32 ? win : rollCase(currentCase));
+    const wrap = document.createElement("div");
+    wrap.className = "roulette-wrap";
+    wrap.innerHTML = `<div class="roulette-marker"></div><div class="roulette-track" id="rt_${r}">${
+      items.map(it => `<div class="r-item ${it.rarity}">${weaponSVG(it, 114, 60)}<div class="n">${it.name}</div></div>`).join("")
+    }</div>`;
+    stack.appendChild(wrap);
+    setTimeout(() => {
+      const tr = document.getElementById(`rt_${r}`);
+      const x = -(32 * 154) + (wrap.offsetWidth / 2 - 77);
+      tr.style.transition = `transform ${3.1 + r * 0.22}s cubic-bezier(0.11,0.86,0.14,1)`;
+      tr.style.transform = `translateX(${x}px)`;
+    }, 50);
+  }
+
+  let ticks = 0;
+  const tickTimer = setInterval(() => {
+    ticks++;
+    playTick(600 + (ticks % 5) * 85, 0.03, 0.045);
+    if (ticks > 22) clearInterval(tickTimer);
+  }, 130);
+
+  setTimeout(() => {
+    winners.forEach(w => state.inventory.unshift({ uid: state.nextUid++, skinId: w.id }));
+    save();
+    const hasGold = winners.some(w => w.rarity === "gold");
+    if (hasGold) flashGold();
+    playWin(hasGold);
+    document.getElementById("cd-won").textContent = "Yutdingiz: " + winners.map(w => `${w.name} (${w.rarity.toUpperCase()})`).join(" • ");
+    toast(`${winners.length} ta skin inventarga qo'shildi!`);
+    document.getElementById("open-case-btn").disabled = false;
+    busy = false;
+  }, 3550 + currentMult * 220);
+}
+
+function getUpgPct() {
+  const myItem = state.inventory.find(x => x.uid === upgMy);
+  const tgt = skinById(upgTgt);
+  if (!myItem || !tgt) return 0;
+  const my = skinById(myItem.skinId);
+  if (tgt.price <= my.price) return 0;
+  return Math.min(85, Math.max(1, (my.price / tgt.price) * 85));
+}
+
+function renderUpgrade() {
+  const pct = getUpgPct();
+  const circ = 2 * Math.PI * 102;
+  document.getElementById("upg-arc").setAttribute("stroke-dasharray", `${(pct/100)*circ} ${circ}`);
+  document.getElementById("upg-pct").textContent = `${pct.toFixed(1)}%`;
+
+  const myItem = state.inventory.find(x => x.uid === upgMy);
+  document.getElementById("upg-my-slot").innerHTML = myItem
+    ? `${weaponSVG(skinById(myItem.skinId), 144, 76)}<div class="skin-name">${skinById(myItem.skinId).name}</div><div class="skin-price">${skinById(myItem.skinId).price} ZE</div>`
+    : "O'z skiningizni tanlang";
+  const tgt = skinById(upgTgt);
+  document.getElementById("upg-target-slot").innerHTML = tgt
+    ? `${weaponSVG(tgt, 144, 76)}<div class="skin-name">${tgt.name}</div><div class="skin-price">${tgt.price} ZE</div>`
+    : "Maqsadli skinni tanlang";
+
+  document.getElementById("upg-inv-cnt").textContent = state.inventory.length;
+  document.getElementById("upg-inv-grid").innerHTML = state.inventory.map(it => {
+    const s = skinById(it.skinId);
+    return `<div class="skin-card selectable ${s.rarity} ${it.uid===upgMy?'selected':''}" onclick="upgMy=${it.uid};renderUpgrade()">
+      <div class="skin-art">${weaponSVG(s, 112, 58)}</div>
+      <div class="skin-name">${s.name}</div>
+      <span class="rarity-pill">${s.rarity}</span><br>
+      <div class="skin-price">${s.price} ZE</div>
+    </div>`;
+  }).join("");
+
+  const q = (document.getElementById("upg-search").value || "").toLowerCase();
+  const filtered = SKINS.filter(s => s.name.toLowerCase().includes(q) || s.rarity.includes(q));
+  document.getElementById("upg-all-cnt").textContent = filtered.length;
+  document.getElementById("upg-target-grid").innerHTML = filtered.map(s => `
+    <div class="skin-card selectable ${s.rarity} ${s.id===upgTgt?'selected':''}" onclick="upgTgt=${s.id};renderUpgrade()">
+      <div class="skin-art">${weaponSVG(s, 112, 58)}</div>
+      <div class="skin-name">${s.name}</div>
+      <span class="rarity-pill">${s.rarity}</span><br>
+      <div class="skin-price">${s.price} ZE</div>
+    </div>
+  `).join("");
+}
+
+function runUpgrade() {
+  if (busy) return;
+  const pct = getUpgPct();
+  if (pct <= 0) return toast("Qimmatroq maqsadli skin tanlang!");
+  busy = true;
+  const landed = Math.random() * 360;
+  const win = landed <= (pct / 100) * 360;
+  angle = angle - (angle % 360) + 6 * 360 + landed;
+  const wrap = document.getElementById("upg-pointer-wrap");
+  wrap.style.transition = "transform 3.4s cubic-bezier(0.11,0.88,0.14,1)";
+  wrap.style.transform = `rotate(${angle}deg)`;
+  let t = 0;
+  const itv = setInterval(() => { t++; playTick(520 + (t % 6) * 70, 0.03, 0.04); if (t > 20) clearInterval(itv); }, 140);
+
+  setTimeout(() => {
+    state.inventory = state.inventory.filter(x => x.uid !== upgMy);
+    if (win) {
+      const tgt = skinById(upgTgt);
+      state.inventory.unshift({ uid: state.nextUid++, skinId: upgTgt });
+      document.getElementById("upg-status").textContent = "YUTUQ!";
+      if (tgt.rarity === "gold") flashGold();
+      playWin(tgt.rarity === "gold");
+      toast("Upgrade muvaffaqiyatli!");
+    } else {
+      document.getElementById("upg-status").textContent = "YUTQAZILDI";
+      playTick(190, 0.25, 0.08);
+      toast("Upgrade o'xshamadi.");
+    }
+    upgMy = null; save(); renderUpgrade(); busy = false;
+  }, 3500);
+}
+
+function renderInventory() {
+  document.getElementById("inv-cnt").textContent = state.inventory.length;
+  document.getElementById("inv-grid").innerHTML = state.inventory.map(it => {
+    const s = skinById(it.skinId);
+    return `<div class="skin-card ${s.rarity}">
+      <div class="skin-art">${weaponSVG(s, 114, 60)}</div>
+      <div class="skin-name">${s.name}</div>
+      <span class="rarity-pill">${s.rarity}</span><br>
+      <div class="skin-price">${s.price} ZE</div>
+    </div>`;
+  }).join("");
+}
+
+function sellAll() {
+  if (!state.inventory.length) return toast("Inventar bo'sh!");
+  const sum = state.inventory.reduce((a, it) => a + skinById(it.skinId).price, 0);
+  state.balance += sum;
+  state.inventory = [];
+  save(); renderInventory(); playWin(false);
+  toast(`Barcha skinlar sotildi: +${sum} ZE`);
+}
+
+document.getElementById("logo-coin").innerHTML = coinSVG(26);
+document.getElementById("header-coin").innerHTML = coinSVG(20);
+save();
+renderCases();
+</script>
+</body>
+</html>
