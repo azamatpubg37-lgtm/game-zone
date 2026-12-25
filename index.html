@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAME ZONE — 400 Cases</title>
+  <style>
+    :root {
+      --bg: #0c0e14; --card: #151923; --border: #252c3d;
+      --text: #f3f6ff; --muted: #9aa6bd; --accent: #3b82f6;
+      --gold: #fbbf24; --green: #10b981; --red: #ef4444;
+      --purple: #a855f7; --pink: #ec4899; --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 72px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(12, 14, 20, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 950; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--gold); }
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 11px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .bal {
+      background: #1b2232; border: 1px solid var(--gold); color: var(--gold);
+      padding: 7px 12px; border-radius: 10px; font-weight: 900; font-size: 0.85rem;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* 2-column Bulldrop-like grid */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 820px) { .grid-2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .box-card, .item-card {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--c) 24%, #181c26), #12151d 70%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      position: relative; overflow: hidden; cursor: pointer; text-align: center;
+    }
+    .box-card::before, .item-card::before {
+      content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px;
+      border-radius: 0 0 6px 6px; background: var(--c);
+    }
+    .box-card .name { font-size: 0.92rem; font-weight: 800; margin-top: 8px; }
+    .box-card .price-tag {
+      margin-top: 8px; display: inline-block; background: #1e2433;
+      border: 1px solid #2e3850; padding: 5px 10px; border-radius: 9px;
+      font-weight: 800; font-size: 0.82rem; color: var(--gold);
+    }
+    .item-card { cursor: default; text-align: left; }
+    .item-card .sub { font-size: 0.72rem; color: var(--muted); }
+    .item-card .title { font-size: 0.86rem; font-weight: 800; margin-top: 2px; }
+    .item-card .price { font-size: 0.78rem; color: var(--gold); font-weight: 800; margin-top: 6px; }
+    .pct {
+      position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65);
+      padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+    }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .input {
+      flex: 1; min-width: 180px; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 0.88rem;
+    }
+    .btn-open {
+      background: var(--green); color: #fff; border: none; padding: 12px 22px;
+      border-radius: 12px; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-open:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spin-strip {
+      margin: 14px 0; background: #090b10; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: flex; gap: 8px; overflow: hidden; position: relative;
+    }
+    .spin-strip::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--gold);
+    }
+    .spin-tile {
+      min-width: 120px; background: var(--card); border-bottom: 3px solid var(--c);
+      border-radius: 10px; padding: 8px; text-align: center; flex-shrink: 0;
+      transition: transform 2.4s cubic-bezier(0.12, 0.88, 0.16, 1);
+    }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #131a2a; border: 1px solid var(--gold); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-weight: 800; display: none; z-index: 999;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="showTab('cases')">ZE <span>GAME ZONE</span></div>
+  <div class="controls">
+    <button class="pill-btn active" data-tab="cases" onclick="showTab('cases')">400 Keys</button>
+    <button class="pill-btn" data-tab="inv" onclick="showTab('inv')">Inventar (<span id="inv-c">0</span>)</button>
+    <button class="pill-btn" onclick="openCaseById(2000)">2000 ZE Ochish</button>
+    <button class="pill-btn" id="snd-btn" onclick="toggleSound()">🔊</button>
+    <div class="bal"><span id="bal">2000</span> ZE</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section id="tab-cases" class="section active">
+    <div class="toolbar">
+      <input id="q" class="input" placeholder="Keys qidirish (masalan: 400, 2000, Case #12)..." oninput="renderCases()">
+      <button class="pill-btn" onclick="filterPrice(400)">400 ZE</button>
+      <button class="pill-btn" onclick="filterPrice(2000)">2000 ZE</button>
+      <button class="pill-btn" onclick="filterPrice(0)">Hammasi</button>
+    </div>
+    <div id="cases-grid" class="grid-2"></div>
+  </section>
+
+  <section id="tab-detail" class="section">
+    <button class="pill-btn" onclick="showTab('cases')" style="margin-bottom:12px">← Orqaga</button>
+    <div class="box-card" id="detail-head" style="cursor:default"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button id="open-btn" class="btn-open" onclick="spinCurrent()">KEYS OCHISH</button>
+      <div id="won-txt" style="margin-top:10px;font-weight:900;color:var(--gold)"></div>
+    </div>
+    <div id="strip" class="spin-strip"></div>
+    <h3 style="margin:14px 0 8px">Keys ichidagi skinlar</h3>
+    <div id="drops-grid" class="grid-2"></div>
+  </section>
+
+  <section id="tab-inv" class="section">
+    <h2 style="margin-bottom:12px">Inventar</h2>
+    <div id="inv-grid" class="grid-2"></div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const RARITIES = [
+  { name: "Covert", color: "#ef4444" },
+  { name: "Classified", color: "#ec4899" },
+  { name: "Restricted", color: "#a855f7" },
+  { name: "Mil-Spec", color: "#3b82f6" }
+];
+const WEAPON_BASE = [
+  ["AK-47", "Consequence of the Jinn"], ["AK-47", "Bloodsport"], ["AK-47", "Case Hardened"],
+  ["AK-47", "Frontside Misty"], ["M4A4", "In Living Color"], ["Hand Wraps", "Cobalt Skulls"],
+  ["Talon Knife", "Boreal Forest"], ["M9 Bayonet", "Subject"], ["Bowie Knife", "Fade"],
+  ["Butterfly Knife", "Subject"], ["Skeleton Knife", "Subject"], ["Flip Knife", "Black Laminate"],
+  ["Desert Eagle", "Eastern Enigma"], ["P250", "Lotus Imprint"], ["Souvenir P250", "Apep's Curse"]
+];
+
+function artSVG(kind, color) {
+  const isKnife = kind.includes("Knife") || kind.includes("Bayonet");
+  const isGlove = kind.includes("Wraps") || kind.includes("Gloves");
+  const path = isGlove
+    ? "M26 52 L22 30 Q22 20 34 20 L40 20 L40 12 Q45 9 50 12 L50 20 L58 20 L58 11 Q63 8 68 11 L68 22 L76 22 Q86 22 86 32 L80 52 Z"
+    : isKnife
+      ? "M18 46 Q46 32 62 22 L106 14 L82 32 L46 42 L26 54 Z"
+      : "M8 40 L28 38 L34 29 L86 29 L96 25 L118 25 L118 30 L96 31 L88 36 L68 36 L64 52 L56 52 L58 36 L44 36 L38 54 L28 54 L34 40 L10 47 Z";
+  return `<svg width="124" height="60" viewBox="0 0 128 64" style="filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6))">
+    <path d="${path}" fill="${color}" stroke="#fff" stroke-opacity="0.45" stroke-width="1.2"/>
+  </svg>`;
+}
+
+// 400 ta keys (400 ZE va 2000 ZE maxsus keyslari ham bor)
+const CASES = Array.from({ length: 400 }, (_, i) => {
+  const id = i + 1;
+  const price = id === 1 ? 400 : id === 2 ? 2000 : [400, 800, 1200, 2000, 3500][id % 5];
+  const r = RARITIES[id % RARITIES.length];
+  const drops = price === 400
+    ? Array.from({ length: 8 }, (_, j) => {
+        const [w, f] = WEAPON_BASE[(i + j) % WEAPON_BASE.length];
+        return { w, f, price: 400, pct: 12.5, color: "#ef4444", rarity: "400 ZE Only" };
+      })
+    : Array.from({ length: 8 }, (_, j) => {
+        const [w, f] = WEAPON_BASE[(i * 3 + j) % WEAPON_BASE.length];
+        const rr = RARITIES[(j + i) % RARITIES.length];
+        return { w, f, price: Math.max(200, Math.round(price * [0.3, 0.5, 0.8, 1.1, 1.4, 1.8, 2.5, 4][j] / 50) * 50), pct: [28, 22, 17, 13, 9, 6, 3.5, 1.5][j], color: rr.color, rarity: rr.name };
+      });
+  const name = id === 1 ? "400 ZE Vault" : id === 2 ? "2000 ZE Royal" : `Case #${id}`;
+  return { id, name, price, color: r.color, drops };
+});
+
+let state = JSON.parse(localStorage.getItem("gz_400_v1") || "null") || { bal: 2000, inv: [] };
+let filterVal = 0, current = null, busy = false, soundOn = true, audioCtx = null;
+
+function save() {
+  localStorage.setItem("gz_400_v1", JSON.stringify(state));
+  document.getElementById("bal").textContent = state.bal.toLocaleString();
+  document.getElementById("inv-c").textContent = state.inv.length;
+}
+function toast(m) {
+  const t = document.getElementById("toast");
+  t.textContent = m; t.classList.add("show");
+  clearTimeout(window._t); window._t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById("snd-btn").textContent = soundOn ? "🔊" : "🔇";
+}
+function beep(freq = 660, dur = 0.04, gainVal = 0.06) {
+  if (!soundOn) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function showTab(tab) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".pill-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("tab-" + tab).classList.add("active");
+  if (tab === "cases") renderCases();
+  if (tab === "inv") renderInv();
+}
+function filterPrice(p) { filterVal = p; renderCases(); }
+
+function renderCases() {
+  const q = (document.getElementById("q").value || "").toLowerCase();
+  const list = CASES.filter(c => (!filterVal || c.price === filterVal) && (!q || c.name.toLowerCase().includes(q) || String(c.price).includes(q))).slice(0, 80);
+  document.getElementById("cases-grid").innerHTML = list.map(c => `
+    <div class="box-card" style="--c:${c.color}" onclick="openDetail(${c.id})">
+      ${artSVG(c.drops[0].w, c.color)}
+      <div class="name">${c.name}</div>
+      <div class="price-tag">${c.price} ZE</div>
+    </div>
+  `).join("");
+}
+function openCaseById(price) {
+  const c = CASES.find(x => x.price === price) || CASES[0];
+  openDetail(c.id);
+}
+function openDetail(id) {
+  current = CASES.find(c => c.id === id);
+  showTab("detail");
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-detail").classList.add("active");
+  document.getElementById("detail-head").style.setProperty("--c", current.color);
+  document.getElementById("detail-head").innerHTML = `${artSVG(current.drops[0].w, current.color)}<div class="name">${current.name}</div><div class="price-tag">${current.price} ZE</div>`;
+  document.getElementById("open-btn").textContent = `KEYS OCHISH — ${current.price} ZE`;
+  document.getElementById("won-txt").textContent = "";
+  document.getElementById("strip").innerHTML = "";
+  document.getElementById("drops-grid").innerHTML = current.drops.map(d => `
+    <div class="item-card" style="--c:${d.color}">
+      <span class="pct">${d.pct}%</span>
+      ${artSVG(d.w, d.color)}
+      <div class="sub">${d.w} • ${d.rarity}</div>
+      <div class="title">${d.f}</div>
+      <div class="price">${d.price} ZE</div>
+    </div>
+  `).join("");
+}
+function spinCurrent() {
+  if (!current || busy) return;
+  if (state.bal < current.price) return toast("Balans yetarli emas!");
+  busy = true;
+  state.bal -= current.price; save();
+  const win = current.drops[Math.floor(Math.random() * current.drops.length)];
+  const tiles = Array.from({ length: 18 }, (_, i) => i === 12 ? win : current.drops[i % current.drops.length]);
+  const strip = document.getElementById("strip");
+  strip.innerHTML = tiles.map(t => `<div class="spin-tile" style="--c:${t.color}">${artSVG(t.w, t.color)}<div style="font-size:0.75rem;font-weight:800">${t.f}</div></div>`).join("");
+  const all = [...strip.querySelectorAll(".spin-tile")];
+  requestAnimationFrame(() => all.forEach(el => el.style.transform = `translateX(-${12 * 128}px)`));
+
+  let n = 0;
+  const iv = setInterval(() => { beep(540 + (n % 5) * 90, 0.035, 0.05); if (++n > 15) clearInterval(iv); }, 130);
+  setTimeout(() => {
+    state.inv.unshift(win); save();
+    beep(880, 0.14, 0.09); setTimeout(() => beep(1174, 0.2, 0.09), 110);
+    document.getElementById("won-txt").textContent = `Yutdingiz: ${win.w} ${win.f} (${win.price} ZE)`;
+    toast(`+${win.w} ${win.f} inventarga tushdi!`);
+    busy = false;
+  }, 2500);
+}
+function renderInv() {
+  document.getElementById("inv-grid").innerHTML = state.inv.length
+    ? state.inv.map(d => `<div class="item-card" style="--c:${d.color}">${artSVG(d.w, d.color)}<div class="sub">${d.w}</div><div class="title">${d.f}</div><div class="price">${d.price} ZE</div></div>`).join("")
+    : `<div style="color:var(--muted)">Inventar bo'sh</div>`;
+}
+save(); renderCases();
+</script>
+</body>
+</html>
